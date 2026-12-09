@@ -1,6 +1,6 @@
 {
   "name": "ai-minutes",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "AI 纪要 · AI Minutes",
   "author": "BaoziCDR",
@@ -25,6 +25,7 @@
     "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "smol-toml": "^1.9.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {

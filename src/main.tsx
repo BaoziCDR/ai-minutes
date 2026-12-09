@@ -2,6 +2,7 @@ import { SpeechSettings, SpeechBindingSelect } from "./SpeechSettings";
 import { AudioReviewView } from "./AudioReviewView";
 import type { SpeechConfig, SpeechBinding } from "./types";
 import { CodexModelPicker } from "./CodexModelPicker";
+import { version as appVersion } from "../package.json";
 import { waveformHeights } from "./waveform";
 import { ShortcutRecorder, displayShortcut } from "./ShortcutRecorder";
 import { useSettingsAutosave } from "./useSettingsAutosave";
@@ -521,7 +522,7 @@ function App() {
             <ChevronRight size={16} />
           </button>
           <div className="sidebar-footer">
-            <span>AI 纪要 1.2.1</span>
+            <span>AI 纪要 {appVersion}</span>
             <span>让讨论留下回响</span>
           </div>
         </div>
@@ -2533,7 +2534,7 @@ function SettingsPanel({
                 >
                   <Command size={22} />
                   <strong>Codex</strong>
-                  <small>使用本机登录与额度</small>
+                  <small>使用本机 Codex 配置</small>
                   {s.summaryProvider === "codex" && <CheckCircle2 size={16} />}
                 </button>
                 <button
