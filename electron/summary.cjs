@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { atomic, transcript, notes, clock } = require("./store.cjs");
+const { codexLaunch } = require("./codex-launch.cjs");
 const sourceIds = { type: "array", items: { type: "string" } };
 const obj = (props) => ({
   type: "object",
@@ -125,6 +126,7 @@ function generate(m, settings, dir, onProgress, options = {}) {
     if (!fs.existsSync(bin))
       throw Error("未找到 Codex CLI，请在设置中选择 codex 可执行文件。");
     return await new Promise((resolve, reject) => {
+      const launch = codexLaunch();
       const args = [
         "exec",
         ...(settings.codexModel ? ["--model", settings.codexModel] : []),
@@ -149,7 +151,17 @@ function generate(m, settings, dir, onProgress, options = {}) {
         "features.hooks=false",
         "--ignore-rules",
         "--ephemeral",
-        "--ignore-user-config",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "notify=[]",
+        "-c",
+        "features.memories=false",
+        "-c",
+        "features.shell_tool=false",
+        "-c",
+        'web_search="disabled"',
+        ...launch.args,
         "--output-schema",
         schemaPath,
         "-o",
@@ -159,27 +171,7 @@ function generate(m, settings, dir, onProgress, options = {}) {
       if (abort.signal.aborted) return reject(Error("已取消整理"));
       child = spawn(bin, args, {
         cwd: dir,
-        env: {
-          ...Object.fromEntries(
-            Object.entries(process.env).filter(([key]) =>
-              [
-                "HOME",
-                "USER",
-                "LOGNAME",
-                "SHELL",
-                "TMPDIR",
-                "LANG",
-                "LC_ALL",
-                "CODEX_HOME",
-                "PATH",
-                "SYSTEMROOT",
-              ].includes(key),
-            ),
-          ),
-          PATH:
-            "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:" +
-            process.env.PATH,
-        },
+        env: launch.env,
         stdio: ["pipe", "pipe", "pipe"],
       });
       const abortChild = () => child.kill("SIGTERM");
@@ -196,7 +188,7 @@ function generate(m, settings, dir, onProgress, options = {}) {
         if (code !== 0)
           return reject(
             Error(
-              `Codex 整理失败（退出码 ${code}）。请在终端运行 codex login status 检查登录及额度。${/usage limit|rate limit|quota/i.test(stderr) ? " 当前可能已达用量限制。" : ""}`,
+              `Codex 整理失败（退出码 ${code}）。请检查 Codex 的服务商地址、凭据和所选模型。${/usage limit|rate limit|quota/i.test(stderr) ? " 当前可能已达用量限制。" : ""}`,
             ),
           );
         try {

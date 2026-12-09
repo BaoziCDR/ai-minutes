@@ -2533,7 +2533,7 @@ function SettingsPanel({
                 >
                   <Command size={22} />
                   <strong>Codex</strong>
-                  <small>使用本机登录与额度</small>
+                  <small>使用本机 Codex 配置</small>
                   {s.summaryProvider === "codex" && <CheckCircle2 size={16} />}
                 </button>
                 <button
